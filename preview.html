@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Опрос: какой тип двигателя Вам подходит?</title>
+  <meta name="description" content="Интерактивный опрос по теме проекта: сравнение двигателей (бензиновый, дизельный, гибридный, электрический) и подбор подходящего варианта." />
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#111a33;
+      --card:#0f1730cc;
+      --stroke:#ffffff1f;
+      --text:#eef2ff;
+      --muted:#b7c0ffcc;
+      --accent:#7c5cff;
+      --accent2:#1ee3cf;
+      --danger:#ff4d6d;
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(124,92,255,.30), transparent 60%),
+        radial-gradient(1000px 600px at 80% 25%, rgba(30,227,207,.22), transparent 60%),
+        radial-gradient(900px 600px at 30% 90%, rgba(255,77,109,.14), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+    a{color:inherit}
+    .wrap{
+      width:min(980px, 92vw);
+      margin: 28px auto 60px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      padding: 16px 0 10px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(30,227,207,.85));
+      box-shadow: var(--shadow);
+      display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .logo svg{filter: drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+    .title h1{margin:0;font-size:18px;letter-spacing:.2px}
+    .title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .pill{
+      padding:8px 12px;border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      margin-top: 14px;
+    }
+    @media (max-width: 860px){
+      .grid{grid-template-columns: 1fr}
+    }
+    .card{
+      border:1px solid var(--stroke);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .card::before{
+      content:"";
+      position:absolute;inset:-2px;
+      background: radial-gradient(600px 260px at 10% 0%, rgba(124,92,255,.20), transparent 55%),
+                  radial-gradient(520px 260px at 85% 15%, rgba(30,227,207,.16), transparent 55%);
+      pointer-events:none;
+    }
+    .card > *{position:relative}
+    .pad{padding:18px 18px 16px}
+    .hero h2{margin:0 0 8px;font-size:26px;line-height:1.15}
+    .hero p{margin:0;color:var(--muted);line-height:1.5}
+    .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{
+      appearance:none;border:0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 650;
+      cursor:pointer;
+      transition: transform .08s ease, filter .2s ease, background .2s ease, opacity .2s ease;
+    }
+    button:active{transform: translateY(1px)}
+    .primary{
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color:#06101b;
+      box-shadow: 0 12px 30px rgba(124,92,255,.18);
+    }
+    .ghost{
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      color: var(--text);
+    }
+    .ghost:hover{filter: brightness(1.06)}
+    .primary:hover{filter: brightness(1.04)}
+    .primary[disabled], .ghost[disabled]{opacity:.55; cursor:not-allowed}
+    .facts{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 520px){
+      .facts{grid-template-columns: 1fr}
+    }
+    .fact{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .fact b{display:block;font-size:13px;margin-bottom:4px}
+    .fact span{color:var(--muted);font-size:13px;line-height:1.35}
+    .side h3{margin:0 0 10px;font-size:16px}
+    .list{
+      margin:0;padding:0;list-style:none;display:grid;gap:10px;
+    }
+    .li{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding: 12px 12px;
+      display:flex;gap:10px;align-items:flex-start;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(30,227,207,.85));
+      margin-top:5px;flex:0 0 auto;
+    }
+    .li p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+    .quizTop{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      padding: 14px 18px;
+      border-top:1px solid var(--stroke);
+      border-bottom:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+    }
+    .progress{
+      flex:1 1 240px;
+      height:10px;border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius:999px;
+      transition: width .28s ease;
+    }
+    .stepText{color:var(--muted);font-size:13px;white-space:nowrap}
+    .q{
+      padding: 16px 18px 6px;
+    }
+    .q h3{margin:0 0 8px;font-size:18px;line-height:1.25}
+    .q p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+    .options{
+      padding: 10px 18px 6px;
+      display:grid;gap:10px;
+    }
+    .opt{
+      display:flex;gap:10px;align-items:flex-start;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding: 12px 12px;
+      cursor:pointer;
+      transition: filter .2s ease, transform .08s ease, border-color .2s ease;
+      user-select:none;
+    }
+    .opt:hover{filter: brightness(1.05)}
+    .opt:active{transform: translateY(1px)}
+    .opt input{margin-top:2px}
+    .opt .t{font-weight:650}
+    .opt .d{color:var(--muted);font-size:13px;line-height:1.35;margin-top:3px}
+    .opt.selected{
+      border-color: rgba(30,227,207,.55);
+      box-shadow: 0 10px 22px rgba(30,227,207,.10);
+      background: rgba(30,227,207,.08);
+    }
+    .controls{
+      display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      padding: 14px 18px 18px;
+    }
+    .result{
+      padding: 18px;
+    }
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 12px;border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      color: var(--muted);
+      font-size:12px;
+    }
+    .result h2{margin:10px 0 6px;font-size:22px}
+    .result p{margin:0;color:var(--muted);line-height:1.5}
+    .cols{
+      display:grid;grid-template-columns: 1fr 1fr;gap:12px;margin-top:14px;
+    }
+    @media (max-width: 720px){
+      .cols{grid-template-columns: 1fr}
+    }
+    .mini{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .mini h4{margin:0 0 8px;font-size:14px}
+    .mini ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.45}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{
+      padding:7px 10px;border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      font-size:12px;
+    }
+    .hidden{display:none !important}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12.5V11a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1.5" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M7 12.5h10l-1.2 3.8a2.2 2.2 0 0 1-2.1 1.6H10.3a2.2 2.2 0 0 1-2.1-1.6L7 12.5Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M9 10.2h.01M15 10.2h.01" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="title">
+          <h1>Подбор типа двигателя</h1>
+          <p>по теме проекта: бензин • дизель • гибрид • электричество</p>
+        </div>
+      </div>
+      <div class="pill">Санкт‑Петербург • 2026</div>
+    </header>
+
+    <div class="grid">
+      <section class="card hero">
+        <div class="pad">
+          <h2>Ответьте на несколько вопросов — и узнаете, какой тип двигателя Вам подходит</h2>
+          <p>
+            Опрос учитывает стиль езды, пробег, доступ к зарядке, бюджет и приоритеты (экономия/экология/простота).
+            В конце Вы получите рекомендации и плюсы и минусы выбранного варианта.
+          </p>
+
+          <div class="facts" aria-label="Коротко о двигателях">
+            <div class="fact">
+              <b>ДВС (бензин/дизель)</b>
+              <span>Плюсы: автономность и привычная инфраструктура. Минусы: выбросы и низкое КПД.</span>
+            </div>
+            <div class="fact">
+              <b>Электро</b>
+              <span>Плюсы: очень высокий КПД и нет выбросов в окружающую среду. Минусы: нужна зарядка и запас хода зависит от условий.</span>
+            </div>
+            <div class="fact">
+              <b>Гибрид</b>
+              <span>Плюсы: экономия топлива и рекуперация. Минусы: цена и более сложное устройство.</span>
+            </div>
+            <div class="fact">
+              <b>Цель</b>
+              <span>Подобрать вариант, который будет удобным именно для Вас.</span>
+            </div>
+          </div>
+
+          <div class="btnrow">
+            <button class="primary" id="startBtn">Начать опрос</button>
+            <button class="ghost" id="aboutBtn">О проекте</button>
+          </div>
+        </div>
+
+        <div class="quizTop hidden" id="quizTop">
+          <div class="progress" aria-label="Прогресс">
+            <div class="bar" id="bar"></div>
+          </div>
+          <div class="stepText" id="stepText">Вопрос 1 из 12</div>
+        </div>
+
+        <div id="quizArea" class="hidden">
+          <div class="q">
+            <h3 id="qTitle">Вопрос</h3>
+            <p id="qHint"></p>
+          </div>
+
+          <div class="options" id="options"></div>
+
+          <div class="controls">
+            <button class="ghost" id="backBtn">Назад</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="ghost hidden" id="restartBtn">Сначала</button>
+              <button class="primary" id="nextBtn" disabled>Далее</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="resultArea" class="result hidden"></div>
+      </section>
+
+      <aside class="card side">
+        <div class="pad">
+          <h3>Как работает подбор</h3>
+          <ul class="list">
+            <li class="li"><span class="dot"></span><p>Каждый ответ добавляет баллы типам двигателей: бензин, дизель, гибрид, электро.</p></li>
+            <li class="li"><span class="dot"></span><p>В конце выбирается вариант с максимальным итогом (при равенстве — наиболее «экологичный» из лидеров).</p></li>
+            <li class="li"><span class="dot"></span><p>Результат — это рекомендация, а не строгий запрет: у разных моделей могут быть исключения. И, конечно, результат будет зависеть от цели использования.</p></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <dialog id="aboutDialog" style="max-width:720px;width:92vw;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:#0f1730f2;color:var(--text);box-shadow:var(--shadow);">
+    <form method="dialog" style="padding:18px">
+      <h2 style="margin:0 0 8px;font-size:18px">О проекте</h2>
+      <p style="margin:0;color:var(--muted);line-height:1.55">
+        Тема: «Сравнение и расчёт энергетических затрат при использовании разных видов двигателя в легковых автомобилях.
+        Тенденции их использования ближайшие 20 лет». Опрос помогает превратить выводы проекта в практическую рекомендацию:
+        что выбрать под Ваши условия эксплуатации.
+      </p>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px">
+        <button class="primary">Понятно</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const TYPES = ["petrol","diesel","hybrid","electric"];
+
+    const TYPE_META = {
+      petrol: {
+        name: "Бензиновый ДВС",
+        badge: "Универсально и привычно",
+        why: "Подходит, если важны простота, доступность топлива и умеренный пробег.",
+        pros: [
+          "Широкая инфраструктура (заправки, сервис)",
+          "Обычно ниже цена покупки, чем у гибридов/электро",
+          "Хорошо переносит холод и дальние поездки"
+        ],
+        cons: [
+          "Ниже КПД по сравнению с электроприводом",
+          "Выхлопы CO₂ и загрязняющие вещества",
+          "Расход топлива в городе обычно выше"
+        ]
+      },
+      diesel: {
+        name: "Дизельный ДВС",
+        badge: "Для больших пробегов",
+        why: "Чаще выгоден при частых поездках по трассе, большом годовом пробеге и поездках с нагрузкой.",
+        pros: [
+          "Хорошая экономичность на длинных дистанциях",
+          "Высокий крутящий момент (удобно на трассе/с грузом)",
+          "Может быть выгоднее при большом пробеге"
+        ],
+        cons: [
+          "Выбросы NOx/сажи, возможны ограничения в городах",
+          "Сложнее и дороже обслуживание у некоторых систем",
+          "Чувствительность к качеству топлива и режиму эксплуатации"
+        ]
+      },
+      hybrid: {
+        name: "Гибридный двигатель",
+        badge: "Экономия без зависимости от розетки",
+        why: "Компромисс: меньше расход и выбросы, при этом сохраняется удобство повседневной эксплуатации.",
+        pros: [
+          "Экономия топлива (особенно в городе)",
+          "Рекуперация энергии при торможении",
+          "Тише на малых скоростях"
+        ],
+        cons: [
+          "Выше цена из-за более сложной конструкции",
+          "Аккумуляторы и электроника могут быть дорогими",
+          "В сильный мороз эффективность может снижаться"
+        ]
+      },
+      electric: {
+        name: "Электродвигатель (электромобиль)",
+        badge: "Максимум эффективности",
+        why: "Лучший выбор, если есть удобная зарядка и много городских поездок — без выхлопа и с высоким КПД.",
+        pros: [
+          "Очень высокий КПД и плавная тяга",
+          "Нет выхлопа на месте эксплуатации",
+          "Меньше движущихся деталей → высокая надёжность"
+        ],
+        cons: [
+          "Нужна зарядка (дом/работа/инфраструктура)",
+          "Запас хода уменьшается в холод и на трассе",
+          "Цена покупки часто выше (зависит от модели)"
+        ]
+      }
+    };
+
+    // 12 вопросов (расширено и сделано понятнее)
+    const quiz = [
+      {
+        id: "use",
+        q: "Где Вы чаще всего ездите?",
+        hint: "Город и трасса по‑разному влияют на расход/удобство.",
+        options: [
+          { t: "Почти всегда город (короткие поездки, пробки)", d:"Много стартов/остановок", s:{ electric:3, hybrid:3, petrol:1, diesel:0 } },
+          { t: "Смешанный режим (город + трасса)", d:"Поровну, как у большинства", s:{ hybrid:2, petrol:2, diesel:2, electric:2 } },
+          { t: "Почти всегда трасса (дальние поездки)", d:"Ровная скорость, большие дистанции", s:{ diesel:3, petrol:2, hybrid:2, electric:1 } },
+          { t: "Езжу редко, но иногда далеко", d:"Малый пробег, важна автономность", s:{ petrol:3, hybrid:2, diesel:2, electric:1 } }
+        ]
+      },
+      {
+        id: "daily",
+        q: "Сколько Вы обычно проезжаете за день (в обычный будний день)?",
+        hint: "Важно для электромобиля: хватит ли запаса хода без лишних подзарядок.",
+        options: [
+          { t: "До 20 км/день", d:"Короткие маршруты", s:{ electric:3, hybrid:2, petrol:2, diesel:0 } },
+          { t: "20–60 км/день", d:"Типичный городской пробег", s:{ electric:3, hybrid:3, petrol:2, diesel:1 } },
+          { t: "60–150 км/день", d:"Много езжу каждый день", s:{ hybrid:3, diesel:3, petrol:2, electric:2 } },
+          { t: "Больше 150 км/день", d:"Очень большие ежедневные дистанции", s:{ diesel:4, hybrid:2, petrol:2, electric:1 } }
+        ]
+      },
+      {
+        id: "mileage",
+        q: "Какой у Вас примерный годовой пробег?",
+        hint: "При большом пробеге особенно важны расходы на топливо/энергию.",
+        options: [
+          { t: "До 10 000 км/год", d:"Машина скорее «для дел»", s:{ petrol:3, electric:2, hybrid:2, diesel:1 } },
+          { t: "10 000–20 000 км/год", d:"Средний пробег", s:{ hybrid:3, petrol:2, diesel:2, electric:2 } },
+          { t: "20 000–35 000 км/год", d:"Много езжу", s:{ diesel:3, hybrid:2, electric:2, petrol:1 } },
+          { t: "Больше 35 000 км/год", d:"Очень много езжу", s:{ diesel:4, hybrid:2, petrol:1, electric:1 } }
+        ]
+      },
+      {
+        id: "charge",
+        q: "Есть ли у Вас удобная зарядка для электромобиля (дом/работа/паркинг)?",
+        hint: "Если заряжаешься регулярно — электро становится намного удобнее.",
+        options: [
+          { t: "Да, могу заряжать регулярно (дом или работа)", d:"Есть розетка/станция и доступ к ней", s:{ electric:5, hybrid:2, petrol:1, diesel:1 } },
+          { t: "Иногда есть возможность, но не всегда", d:"Зависит от дня/места", s:{ hybrid:3, electric:2, petrol:2, diesel:1 } },
+          { t: "Нет, только общественные зарядки", d:"Не хочу зависеть от поиска станций", s:{ hybrid:3, petrol:2, diesel:2, electric:1 } },
+          { t: "Нет, зарядка вообще не вариант", d:"Нужна быстрая заправка", s:{ petrol:3, diesel:3, hybrid:2, electric:0 } }
+        ]
+      },
+      {
+        id: "waiting",
+        q: "Насколько Вам комфортно «планировать» энергию/заправку?",
+        hint: "Электромобиль часто требует привычки: поставил на зарядку — и всё.",
+        options: [
+          { t: "Ок: могу заряжать ночью/на работе", d:"Планирование не напрягает", s:{ electric:3, hybrid:2, petrol:1, diesel:1 } },
+          { t: "Нормально, но без фанатизма", d:"Иногда могу подстроиться", s:{ hybrid:3, electric:2, petrol:2, diesel:2 } },
+          { t: "Не люблю ждать и планировать", d:"Хочу «залил и поехал»", s:{ petrol:3, diesel:3, hybrid:1, electric:0 } }
+        ]
+      },
+      {
+        id: "climate",
+        q: "Какие зимы обычно там, где Вы ездите?",
+        hint: "Холод влияет на батарею и расход энергии.",
+        options: [
+          { t: "Часто сильные морозы", d:"Зимой стабильно холодно", s:{ petrol:3, diesel:2, hybrid:1, electric:1 } },
+          { t: "Иногда морозы, но в целом нормально", d:"Погода переменная", s:{ hybrid:3, petrol:2, diesel:2, electric:2 } },
+          { t: "Редко холодно", d:"Тёплый климат", s:{ electric:3, hybrid:2, petrol:2, diesel:1 } }
+        ]
+      },
+      {
+        id: "eco",
+        q: "Насколько для Вас важны экология и минимальные выбросы?",
+        hint: "Про влияние на воздух и CO₂.",
+        options: [
+          { t: "Очень важно", d:"Хочу минимизировать выхлоп", s:{ electric:4, hybrid:3, petrol:1, diesel:0 } },
+          { t: "Важно, но возможны компромиссы", d:"Выбираю баланс", s:{ hybrid:3, electric:2, petrol:2, diesel:1 } },
+          { t: "Не главный критерий", d:"Главное — удобство/цена", s:{ petrol:3, diesel:3, hybrid:1, electric:0 } }
+        ]
+      },
+      {
+        id: "budget",
+        q: "Какой подход к бюджету покупки Вам ближе?",
+        hint: "Электро/гибрид часто дороже при покупке, но могут быть дешевле в эксплуатации.",
+        options: [
+          { t: "Важно купить как можно дешевле", d:"Минимум переплат", s:{ petrol:4, diesel:3, hybrid:1, electric:0 } },
+          { t: "Готов доплатить, если окупится", d:"Считаю расходы на годы вперёд", s:{ hybrid:3, electric:3, diesel:2, petrol:1 } },
+          { t: "Могу взять дороже ради технологий и комфорта", d:"Хочу современную машину", s:{ electric:4, hybrid:3, petrol:2, diesel:1 } }
+        ]
+      },
+      {
+        id: "running_cost",
+        q: "Насколько для Вас критична стоимость поездки (цена на 100 км)?",
+        hint: "Если важно тратить меньше на каждый километр — это влияет на выбор.",
+        options: [
+          { t: "Очень критично — хочу минимальные расходы", d:"Экономия на топливе/энергии — приоритет", s:{ electric:4, hybrid:3, diesel:2, petrol:1 } },
+          { t: "Важно, но не решающее", d:"Смотрю на баланс", s:{ hybrid:3, electric:2, diesel:2, petrol:2 } },
+          { t: "Почти не важно", d:"Главное — удобство и ощущения", s:{ petrol:3, diesel:2, hybrid:1, electric:1 } }
+        ]
+      },
+      {
+        id: "simplicity",
+        q: "Что для Вас важнее в обслуживании?",
+        hint: "Разные силовые установки отличаются сложностью и требованиями к сервису.",
+        options: [
+          { t: "Просто и понятно, без сложных систем", d:"Хочу «как раньше»", s:{ petrol:3, electric:2, diesel:2, hybrid:1 } },
+          { t: "Нормально, если сложнее — лишь бы было удобно", d:"Готов к технологиям", s:{ hybrid:3, electric:3, diesel:2, petrol:1 } },
+          { t: "Люблю современные решения и тихий ход", d:"Технологии — это плюс", s:{ electric:4, hybrid:3, petrol:1, diesel:0 } }
+        ]
+      },
+      {
+        id: "load",
+        q: "Бывает ли, что Вы часто возите тяжёлое или буксируете прицеп?",
+        hint: "Нагрузка влияет на расход и требования к тяге/запасу хода.",
+        options: [
+          { t: "Да, часто", d:"Грузы/прицеп/много людей", s:{ diesel:4, petrol:2, hybrid:2, electric:1 } },
+          { t: "Иногда", d:"Пару раз в месяц", s:{ hybrid:3, diesel:2, petrol:2, electric:2 } },
+          { t: "Почти никогда", d:"Обычно езжу налегке", s:{ electric:3, hybrid:2, petrol:2, diesel:1 } }
+        ]
+      },
+      {
+        id: "future",
+        q: "Насколько Вам важно «быть готовым к будущему» (новые технологии/возможные ограничения ДВС в городах)?",
+        hint: "Не про «запреты», а про то, что будет удобнее через 5–10 лет.",
+        options: [
+          { t: "Очень важно", d:"Хочу максимально современный вариант", s:{ electric:4, hybrid:3, diesel:1, petrol:0 } },
+          { t: "Важно, но без крайностей", d:"Скорее за компромисс", s:{ hybrid:3, electric:2, petrol:2, diesel:1 } },
+          { t: "Не важно", d:"Берём то, что удобно сейчас", s:{ petrol:3, diesel:3, hybrid:1, electric:0 } }
+        ]
+      }
+    ];
+
+    const state = {
+      i: -1,
+      answers: new Array(quiz.length).fill(null),
+      scores: { petrol:0, diesel:0, hybrid:0, electric:0 },
+      profile: []
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    const startBtn = el("startBtn");
+    const aboutBtn = el("aboutBtn");
+    const aboutDialog = el("aboutDialog");
+    const quizTop = el("quizTop");
+    const quizArea = el("quizArea");
+    const resultArea = el("resultArea");
+    const qTitle = el("qTitle");
+    const qHint = el("qHint");
+    const options = el("options");
+    const nextBtn = el("nextBtn");
+    const backBtn = el("backBtn");
+    const restartBtn = el("restartBtn");
+    const bar = el("bar");
+    const stepText = el("stepText");
+
+    function resetAll(){
+      state.i = 0;
+      state.answers = new Array(quiz.length).fill(null);
+      state.scores = { petrol:0, diesel:0, hybrid:0, electric:0 };
+      state.profile = [];
+      resultArea.classList.add("hidden");
+      quizArea.classList.remove("hidden");
+      quizTop.classList.remove("hidden");
+      render();
+    }
+
+    function computeScores(){
+      const totals = { petrol:0, diesel:0, hybrid:0, electric:0 };
+      const profile = [];
+      for(let k=0;k<quiz.length;k++){
+        const a = state.answers[k];
+        if(a==null) continue;
+        const opt = quiz[k].options[a];
+        profile.push({ q: quiz[k].q, a: opt.t });
+        for(const type of TYPES){
+          totals[type] += (opt.s[type] || 0);
+        }
+      }
+      state.scores = totals;
+      state.profile = profile;
+    }
+
+    function pickWinner(){
+      // tie-break: prefer more "future" tech if equal (electric > hybrid > diesel > petrol)
+      const order = ["electric","hybrid","diesel","petrol"];
+      let best = order[0];
+      let bestScore = -Infinity;
+
+      for(const type of TYPES){
+        const s = state.scores[type];
+        if(s > bestScore){
+          bestScore = s; best = type;
+        } else if (s === bestScore){
+          if(order.indexOf(type) < order.indexOf(best)) best = type;
+        }
+      }
+      return best;
+    }
+
+    function render(){
+      const total = quiz.length;
+      const i = state.i;
+
+      // UI toggles
+      startBtn.classList.add("hidden");
+      aboutBtn.classList.add("hidden");
+      restartBtn.classList.remove("hidden");
+
+      backBtn.disabled = (i === 0);
+      nextBtn.textContent = (i === total-1) ? "Показать результат" : "Далее";
+
+      const pct = Math.round(((i) / (total)) * 100);
+      bar.style.width = pct + "%";
+      stepText.textContent = `Вопрос ${i+1} из ${total}`;
+
+      const item = quiz[i];
+      qTitle.textContent = item.q;
+      qHint.textContent = item.hint || "";
+
+      options.innerHTML = "";
+      nextBtn.disabled = (state.answers[i] == null);
+
+      item.options.forEach((opt, idx) => {
+        const row = document.createElement("label");
+        row.className = "opt" + (state.answers[i]===idx ? " selected" : "");
+        row.innerHTML = `
+          <input type="radio" name="q" ${state.answers[i]===idx ? "checked":""} />
+          <div>
+            <div class="t">${opt.t}</div>
+            ${opt.d ? `<div class="d">${opt.d}</div>` : ``}
+          </div>
+        `;
+        row.addEventListener("click", () => {
+          state.answers[i] = idx;
+          nextBtn.disabled = false;
+          // re-render just selection styling
+          [...options.children].forEach((c) => c.classList.remove("selected"));
+          row.classList.add("selected");
+        });
+        options.appendChild(row);
+      });
+    }
+
+    function showResult(){
+      computeScores();
+      const winner = pickWinner();
+      const meta = TYPE_META[winner];
+
+      // compute progress bar full
+      bar.style.width = "100%";
+      stepText.textContent = "Готово";
+
+      // build chips from answers
+      const chips = state.profile.slice(0, 4).map(x => `<span class="chip">${x.a}</span>`).join("");
+
+      const scoreLines = (type) => `${TYPE_META[type].name}: <b>${state.scores[type]}</b>`;
+
+      resultArea.innerHTML = `
+        <div class="badge">Рекомендация: <b style="color:var(--text)">${meta.badge}</b></div>
+        <h2>${meta.name}</h2>
+        <p>${meta.why}</p>
+
+        <div class="chips" aria-label="Ваш профиль">
+          ${chips}
+        </div>
+
+        <div class="cols" style="margin-top:14px">
+          <div class="mini">
+            <h4>Плюсы</h4>
+            <ul>${meta.pros.map(x=>`<li>${x}</li>`).join("")}</ul>
+          </div>
+          <div class="mini">
+            <h4>Минусы</h4>
+            <ul>${meta.cons.map(x=>`<li>${x}</li>`).join("")}</ul>
+          </div>
+        </div>
+
+        <div class="mini" style="margin-top:12px">
+          <h4>Ваши баллы (для интереса)</h4>
+          <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.6">
+            ${scoreLines("electric")} · ${scoreLines("hybrid")} · ${scoreLines("diesel")} · ${scoreLines("petrol")}
+          </p>
+        </div>
+
+        <div class="btnrow" style="margin-top:14px">
+          <button class="primary" id="againBtn">Пройти ещё раз</button>
+          <button class="ghost" id="copyBtn">Скопировать результат</button>
+        </div>
+      `;
+
+      // swap views
+      quizArea.classList.add("hidden");
+      resultArea.classList.remove("hidden");
+
+      // handlers
+      document.getElementById("againBtn").addEventListener("click", () => resetAll());
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        const lines = [
+          "Результат опроса: " + meta.name,
+          meta.why,
+          "Профиль: " + state.profile.map(x=>x.a).join(" • ")
+        ].join("\n");
+        try{
+          await navigator.clipboard.writeText(lines);
+          alert("Скопировано!");
+        }catch(e){
+          prompt("Скопируй вручную:", lines);
+        }
+      });
+    }
+
+    startBtn.addEventListener("click", () => {
+      state.i = 0;
+      quizTop.classList.remove("hidden");
+      quizArea.classList.remove("hidden");
+      startBtn.classList.add("hidden");
+      aboutBtn.classList.add("hidden");
+      render();
+    });
+
+    restartBtn.addEventListener("click", () => resetAll());
+
+    aboutBtn.addEventListener("click", () => {
+      if(typeof aboutDialog.showModal === "function") aboutDialog.showModal();
+      else alert("О проекте: сравнение двигателей и энергозатрат. Этот опрос помогает подобрать вариант под условия эксплуатации.");
+    });
+
+    backBtn.addEventListener("click", () => {
+      if(state.i > 0){
+        state.i--;
+        render();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if(state.answers[state.i] == null) return;
+
+      if(state.i === quiz.length - 1){
+        showResult();
+        return;
+      }
+      state.i++;
+      render();
+    });
+
+    // show initial buttons
+    startBtn.classList.remove("hidden");
+    aboutBtn.classList.remove("hidden");
+  </script>
+</body>
+</html>
